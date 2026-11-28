@@ -40,6 +40,8 @@ type Context struct {
 
 	measurer draw2d.Measurer
 	texts    textCache
+	// elisions are the texts Elide shortened, by what they were shortened to
+	elisions map[elisionKey]string
 	state    *input.State
 	scale    float32 // framebuffer pixels per layout pixel
 	width    float32 // window size, in layout pixels
@@ -158,6 +160,7 @@ func NewWithMeasurer(measurer draw2d.Measurer) *Context {
 		Theme:         LightTheme(),
 		measurer:      measurer,
 		texts:         textCache{entries: map[textKey]draw2d.TextMetrics{}, older: map[textKey]draw2d.TextMetrics{}},
+		elisions:      map[elisionKey]string{},
 		seen:          map[ID]int{},
 		previous:      map[ID]draw2d.Rectangle{},
 		current:       map[ID]draw2d.Rectangle{},

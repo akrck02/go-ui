@@ -102,6 +102,19 @@ case 2:
 
 ![Tabs General, Light and History, General chosen, and its text](../images/components/choices-tabs.png)
 
+## `IconTabs`
+
+`Tabs` of icons, for switching between two or three views of the same thing where words would
+take too much room: a list or a map, the changes or the whole file. Each icon names its view in
+its tooltip, and a screen reader reads that name as a tab's.
+
+```go
+context.IconTabs("view", &view, []ui.IconTab{
+	{Icon: "list", Name: "The lighthouses as a list"},
+	{Icon: "map", Name: "The lighthouses on the map"},
+})
+```
+
 ## `ListBox`
 
 A scrolling list of selectable items, for a choice among more options than a select should hold

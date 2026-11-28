@@ -301,3 +301,61 @@ func (ui *Context) Tabs(name string, selected *int, labels ...string) bool {
 	})
 	return changed
 }
+
+// IconTab is one segment of IconTabs: its icon, and the words its tooltip says and a screen
+// reader reads.
+type IconTab struct {
+	Icon, Name string
+}
+
+// iconTabInset is the room between IconTabs' pill and its segments, in pixels, and iconTabHover
+// how much of the raised fill a segment under the pointer takes.
+const (
+	iconTabInset = 2
+	iconTabHover = 0.5
+)
+
+// IconTabs adds a row of icons on a sunken pill, the selected one raised: Tabs that take little
+// room, for switching between two or three views of the same thing. Each icon says its name when
+// the pointer rests on it. It returns true on the step the selection changes.
+func (ui *Context) IconTabs(name string, selected *int, tabs []IconTab) bool {
+	theme := ui.Theme
+	changed := false
+	pill := Look{Fill: theme.Sunken, Radius: theme.ControlRadius}
+	ui.Frame(Layout{Padding: Pad(iconTabInset), Gap: iconTabInset, AlignY: Center}, pill, func() {
+		ui.Push(name)
+		for index, tab := range tabs {
+			if ui.iconTab(tab, index == *selected) && index != *selected {
+				*selected, changed = index, true
+			}
+		}
+		ui.Pop()
+	})
+	return changed
+}
+
+// iconTab is one segment of IconTabs, raised when it is the one selected, and tells whether it
+// was clicked.
+func (ui *Context) iconTab(tab IconTab, isSelected bool) bool {
+	theme := ui.Theme
+	side := theme.ControlHeight - 2*iconTabInset
+	id := ui.idFor(tab.Name)
+	ui.joinTabOrder(id)
+	look, ink := Look{Radius: theme.ControlRadius - 1}, theme.InkSoft
+	if isSelected {
+		look, ink = Look{Fill: theme.Surface, Border: theme.Line, BorderWidth: 1, Radius: theme.ControlRadius - 1}, theme.Ink
+	}
+	layout := Layout{Width: Fixed(side + iconTabInset*2), Height: Fixed(side), AlignX: Center, AlignY: Center}
+	segment, result := ui.pressable(id, layout, look, func() {
+		ui.IconSized(tab.Icon, theme.IconSize, ink)
+	})
+	if result.hovered {
+		ui.cursor = input.CursorHand
+		if !isSelected {
+			ui.elements[segment].look.Fill = theme.Surface.WithAlpha(iconTabHover)
+		}
+	}
+	ui.Describe(Description{Role: TabRole, Label: tab.Name, Selected: isSelected})
+	ui.Tooltip(tab.Name)
+	return result.clicked
+}

@@ -13,6 +13,8 @@ const (
 	flatButton                            // no fill or border until hovered: icons in title bars
 	dangerButton                          // an action that destroys: red ink on a soft red fill
 	dangerFlatButton                      // a flat button that destroys: red ink, the soft red fill when hovered
+	toolButton                            // a toolbar's flat button, as tall as a control
+	toolButtonOn                          // a toolbar's button of a setting that is on: the primary colour on its tint
 )
 
 // dangerHover is how much more of Danger a destructive button takes under the pointer, and twice
@@ -45,6 +47,22 @@ func (ui *Context) IconButton(icon, label string) bool {
 	}
 	clicked := ui.button(name, displayText(label), icon, secondaryButton)
 	ui.nameWithoutWords(label)
+	return clicked
+}
+
+// ToolButton adds a toolbar's button: its icon, and words after it when the icon alone would not
+// say what it does ("" for none). Its name is what its tooltip says and a screen reader reads,
+// "Show every unchanged line", and tells it from the others. One that is on, a setting that
+// holds, is drawn in the primary colour on its tint, so its state reads at a glance without
+// words.
+func (ui *Context) ToolButton(icon, words, name string, on bool) bool {
+	variant := toolButton
+	if on {
+		variant = toolButtonOn
+	}
+	clicked := ui.button(name, words, icon, variant)
+	ui.Describe(Description{Label: name, Checked: on})
+	ui.Tooltip(name)
 	return clicked
 }
 
@@ -136,11 +154,21 @@ func (ui *Context) buttonWithID(id ID, text, icon string, variant buttonVariant,
 			ui.IconSized(icon, theme.IconSize, ink)
 		}
 		if text != "" {
-			ui.Text(text, TextStyle{Weight: theme.ButtonWeight, Color: ink})
+			ui.Text(text, buttonTextStyle(theme, variant, ink))
 		}
 	})
 	ui.elements[index].filledWithPrimary = variant == primaryButton
 	return result
+}
+
+// buttonTextStyle is how a button's words are written: a toolbar's in the small size, beside the
+// other quiet words of a bar, every other's in the theme's.
+func buttonTextStyle(theme Theme, variant buttonVariant, ink draw2d.Color) TextStyle {
+	style := TextStyle{Weight: theme.ButtonWeight, Color: ink}
+	if variant == toolButton || variant == toolButtonOn {
+		style.Size = theme.SmallTextSize
+	}
+	return style
 }
 
 // buttonColours picks fill, border and ink for a variant in its state: darker while hovered,
@@ -159,7 +187,9 @@ func (ui *Context) buttonColours(variant buttonVariant, result interaction) (fil
 		return fill, shadeBorder(fill, theme.Ink, result), theme.OnPrimary
 	case dangerButton, dangerFlatButton:
 		return ui.dangerColours(variant, result)
-	case flatButton:
+	case toolButtonOn:
+		return theme.PrimaryTint, draw2d.Transparent, theme.Primary
+	case flatButton, toolButton:
 		if pressed {
 			return theme.Line, draw2d.Transparent, theme.Ink
 		}
