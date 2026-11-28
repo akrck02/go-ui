@@ -3,6 +3,8 @@ package ui
 import (
 	"strings"
 	"testing"
+
+	"github.com/akrck02/go-renderer/draw2d"
 )
 
 // A tool button of a setting that is on shows it without words, and a screen reader says so.
@@ -74,5 +76,28 @@ func TestElideShortensOnlyWhatDoesNotFit(t *testing.T) {
 	}
 	if allocations := testing.AllocsPerRun(10, func() { h.ui.Elide(text, style, width) }); allocations > 0 {
 		t.Errorf("shortening the same text again allocates %v times", allocations)
+	}
+}
+
+// What a program paints itself takes the pointer's shape it asks for, and the arrow comes back
+// when it stops asking.
+func TestAProgramSetsThePointerOverWhatItPaints(t *testing.T) {
+	h := newHarness(t)
+	asking := true
+	build := func(ui *Context) {
+		ui.Paint(Layout{Width: Fixed(200), Height: Fixed(100)}, func(area draw2d.Rectangle, drawing *draw2d.List) {})
+		if asking {
+			ui.SetPointer(PointerText)
+		}
+	}
+	h.moveTo(50, 50)
+	h.frame(build)
+	if shape := h.state.CursorShape(); shape != PointerText {
+		t.Fatalf("over the painted text the pointer is %v", shape)
+	}
+	asking = false
+	h.frame(build)
+	if shape := h.state.CursorShape(); shape != PointerArrow {
+		t.Errorf("once the program stops asking the pointer is %v", shape)
 	}
 }

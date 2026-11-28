@@ -103,6 +103,8 @@ type Context struct {
 	insets       Insets // what the system draws over the window's edges (SetInsets)
 	cursor       input.CursorShape
 	cursorWasSet bool // the interface set the pointer's shape, so it puts the arrow back when it leaves
+	// pointerAsked is a shape the program asked for this frame with SetPointer, over what it drew
+	pointerAsked bool
 	panels       map[ID]*panelMemory
 	memory       map[ID]*remembered
 	popups       []ID // popups that took part in the last frame, back to front
@@ -216,7 +218,7 @@ func (ui *Context) Begin(state *input.State) {
 	ui.scrollUsed = false
 	ui.nextPopups, ui.nextSheets, ui.nextOverlays = ui.nextPopups[:0], ui.nextSheets[:0], ui.nextOverlays[:0]
 	ui.sheetFocusStart, ui.sheetFocusEnd = 0, 0
-	ui.cursor = input.CursorArrow
+	ui.cursor, ui.pointerAsked = input.CursorArrow, false
 	ui.findHoveredRoot()
 	ui.trackFinger()
 	ui.followPress()

@@ -82,11 +82,13 @@ func (ui *Context) finishInteraction() {
 	}
 	if ui.wantsMouse {
 		state.ClaimMouse()
+	}
+	if ui.wantsMouse || ui.pointerAsked {
 		state.SetCursorShape(ui.cursor)
 	} else if state.CursorShape() != input.CursorArrow && ui.cursorWasSet {
 		state.SetCursorShape(input.CursorArrow)
 	}
-	ui.cursorWasSet = ui.wantsMouse
+	ui.cursorWasSet = ui.wantsMouse || ui.pointerAsked
 	if ui.wantsKeyboard {
 		state.ClaimKeyboard()
 	}
@@ -100,4 +102,22 @@ func (ui *Context) reachOf(id ID) (draw2d.Rectangle, bool) {
 	}
 	area, shown := ui.previous[id]
 	return area, shown
+}
+
+// Pointer is a shape of the pointer: the arrow, the hand over what a click does, the text cursor
+// over text that can be chosen or written.
+type Pointer = input.CursorShape
+
+// The pointer's shapes a program asks for with SetPointer.
+const (
+	PointerArrow = input.CursorArrow
+	PointerHand  = input.CursorHand
+	PointerText  = input.CursorText
+)
+
+// SetPointer gives the pointer a shape for this frame, over what the program draws itself: the
+// rows of a list painted at once, a code editor. Go UI's own controls set theirs; call it while
+// the pointer is over the thing, every frame, and the arrow comes back when it leaves.
+func (ui *Context) SetPointer(shape Pointer) {
+	ui.cursor, ui.pointerAsked = shape, true
 }
