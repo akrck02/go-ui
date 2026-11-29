@@ -79,8 +79,6 @@ func TestElideShortensOnlyWhatDoesNotFit(t *testing.T) {
 	}
 }
 
-// What a program paints itself takes the pointer's shape it asks for, and the arrow comes back
-// when it stops asking.
 func TestAProgramSetsThePointerOverWhatItPaints(t *testing.T) {
 	h := newHarness(t)
 	asking := true

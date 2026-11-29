@@ -104,8 +104,7 @@ func (ui *Context) reachOf(id ID) (draw2d.Rectangle, bool) {
 	return area, shown
 }
 
-// Pointer is a shape of the pointer: the arrow, the hand over what a click does, the text cursor
-// over text that can be chosen or written.
+// Pointer is a shape of the pointer.
 type Pointer = input.CursorShape
 
 // The pointer's shapes a program asks for with SetPointer.
@@ -115,9 +114,7 @@ const (
 	PointerText  = input.CursorText
 )
 
-// SetPointer gives the pointer a shape for this frame, over what the program draws itself: the
-// rows of a list painted at once, a code editor. Go UI's own controls set theirs; call it while
-// the pointer is over the thing, every frame, and the arrow comes back when it leaves.
+// SetPointer gives the pointer a shape for this frame, over what the program paints itself.
 func (ui *Context) SetPointer(shape Pointer) {
 	ui.cursor, ui.pointerAsked = shape, true
 }
