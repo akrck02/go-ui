@@ -124,6 +124,18 @@ context.Caption("Hours of fog, this week")
 
 ![Seven bars of different heights and Hours of fog, this week](../images/components/containers-paint.png)
 
+What you paint has no pointer of its own: Go UI does not know which parts of it a click does
+something to. Say it with `SetPointer`, every frame the pointer is over such a part: the hand over
+a row that opens, the text cursor over text that can be chosen. The arrow comes back by itself
+when you stop asking.
+
+```go
+x, y := context.Pointer()
+if rows.Contains(x, y) {
+	context.SetPointer(ui.PointerHand)
+}
+```
+
 ## `SwipeBox`
 
 A box a finger drags along one axis: pages, cards in a row, a row swiped away. Your content gets a

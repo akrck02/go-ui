@@ -72,6 +72,25 @@ context.Frame(ui.Layout{Width: ui.Grow(), Padding: ui.PadXY(8, 4), Gap: 2, Align
 Every button answers the pointer with its border as well as its fill: a shade deeper towards
 ink when hovered, deeper still while pressed, so it reacts in its own colour family.
 
+## `ToolButton`
+
+The button of a toolbar: an icon, and words after it only when the icon alone would not say what
+it does, in the small size. It is as tall as a control and flat until hovered, like `FlatIconButton`, with two things
+of its own. Its name, apart from its words, is what its tooltip says and a screen reader reads.
+And it can be **on**, for a setting that holds (read-only, a filter): drawn in the primary colour on its
+tint, so the setting's state reads at a glance, and read as checked by a screen reader.
+
+```go
+context.Row(func() {
+	if context.ToolButton("lock", "", "Read-only", readOnly) { // an icon alone
+		readOnly = !readOnly
+	}
+	if context.ToolButton("unfold-vertical", "Expand", "Show every line", false) { // and a word
+		expanded = true
+	}
+})
+```
+
 ## Buttons that destroy
 
 Deleting, emptying, throwing away: these should never look like an ordinary action. `DangerButton`

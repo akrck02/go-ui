@@ -153,6 +153,49 @@ func (ui *Context) paintTextWithin(element *element, right float32) {
 	ui.paintText(&shortened)
 }
 
+// Elide is a text shortened with "…" to fit a width in a style, the text itself when it fits, and
+// "" when not even its first letter and the "…" fit: a narrow pane drops what it cannot show
+// instead of pushing its buttons out. What it gives is kept, so asking every frame for the same
+// costs nothing.
+func (ui *Context) Elide(text string, style TextStyle, width float32) string {
+	if style.Size == 0 {
+		style.Size = ui.Theme.TextSize
+	}
+	if width <= 0 {
+		return ""
+	}
+	if ui.measure(text, style).Width <= width {
+		return text
+	}
+	key := elisionKey{text: text, size: style.Size, weight: style.Weight, scale: ui.scale, width: width}
+	if shortened, found := ui.elisions[key]; found {
+		return shortened
+	}
+	if len(ui.elisions) >= maximumCachedTexts {
+		clear(ui.elisions) // the texts shortened change rarely; a full cache starts again
+	}
+	shortened := ui.elide(text, style, width)
+	ui.elisions[key] = shortened
+	return shortened
+}
+
+// TextWidth is how wide a text is drawn in a style, the theme's size when it says none.
+func (ui *Context) TextWidth(text string, style TextStyle) float32 {
+	if style.Size == 0 {
+		style.Size = ui.Theme.TextSize
+	}
+	return ui.measure(text, style).Width
+}
+
+// elisionKey names a text shortened to a width.
+type elisionKey struct {
+	text   string
+	size   float32
+	weight draw2d.Weight
+	scale  float32
+	width  float32
+}
+
 // elide is the longest start of a text that fits a width with "…" after it.
 func (ui *Context) elide(text string, style TextStyle, width float32) string {
 	runes := []rune(text)

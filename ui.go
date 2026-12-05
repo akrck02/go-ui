@@ -40,6 +40,8 @@ type Context struct {
 
 	measurer draw2d.Measurer
 	texts    textCache
+	// elisions are the texts Elide shortened, by what they were shortened to
+	elisions map[elisionKey]string
 	state    *input.State
 	scale    float32 // framebuffer pixels per layout pixel
 	width    float32 // window size, in layout pixels
@@ -101,6 +103,7 @@ type Context struct {
 	insets       Insets // what the system draws over the window's edges (SetInsets)
 	cursor       input.CursorShape
 	cursorWasSet bool // the interface set the pointer's shape, so it puts the arrow back when it leaves
+	pointerAsked bool // SetPointer was called this frame
 	panels       map[ID]*panelMemory
 	memory       map[ID]*remembered
 	popups       []ID // popups that took part in the last frame, back to front
@@ -158,6 +161,7 @@ func NewWithMeasurer(measurer draw2d.Measurer) *Context {
 		Theme:         LightTheme(),
 		measurer:      measurer,
 		texts:         textCache{entries: map[textKey]draw2d.TextMetrics{}, older: map[textKey]draw2d.TextMetrics{}},
+		elisions:      map[elisionKey]string{},
 		seen:          map[ID]int{},
 		previous:      map[ID]draw2d.Rectangle{},
 		current:       map[ID]draw2d.Rectangle{},
@@ -213,7 +217,7 @@ func (ui *Context) Begin(state *input.State) {
 	ui.scrollUsed = false
 	ui.nextPopups, ui.nextSheets, ui.nextOverlays = ui.nextPopups[:0], ui.nextSheets[:0], ui.nextOverlays[:0]
 	ui.sheetFocusStart, ui.sheetFocusEnd = 0, 0
-	ui.cursor = input.CursorArrow
+	ui.cursor, ui.pointerAsked = input.CursorArrow, false
 	ui.findHoveredRoot()
 	ui.trackFinger()
 	ui.followPress()

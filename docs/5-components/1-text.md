@@ -41,6 +41,20 @@ context.Text("Lamp failure", ui.TextStyle{Weight: draw2d.Medium, Color: theme.Da
 | `Weight` | `draw2d.Regular`, `Medium`, `Bold`, or `Mono` for codes and keys |
 | `Color` | Zero = the theme's ink. Use the theme's tokens (`Danger`, `Warning`, `InkSoft`) so the dark theme follows |
 
+## `Elide` and `TextWidth`
+
+A text in a box that may be narrower than it: `Elide` shortens it with "…" to fit a width, and
+gives "" when not even a letter fits, so a narrow pane drops a name rather than push its buttons
+out. `TextWidth` says how wide a text is drawn, to share the room out before drawing.
+
+```go
+room := paneWidth - context.TextWidth(count, small) - buttons
+context.Text(context.Elide(lighthouse.Name, ui.TextStyle{}, room), ui.TextStyle{})
+```
+
+Both are free to ask every frame: a measure, or a text shortened, is kept until the text, its
+style or the width change.
+
 ## `Icon`, `IconSized`
 
 A [Lucide](https://lucide.dev/icons) icon by name. `Icon` draws it at the theme's icon size in the
